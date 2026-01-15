@@ -169,7 +169,7 @@ public class BookDao {
             int rawBookId = rs.getInt("book_id");
             BookId bookId = BookId.of(rawBookId);
 
-            // a book thas is lent out to someone is never available
+            // a book that is lent out to someone is never available
             Book book = new Book(bookId, false, edition);
 
             LocalDate returnDate = rs.getDate("return_date").toLocalDate();

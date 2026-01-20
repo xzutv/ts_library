@@ -48,10 +48,11 @@ public class UserDao {
     public Optional<LoginInfo> getLoginInfo(String user) {
         String query = "select id, password_hash from user where user = ?";
         try (Connection conn = ds.getConnection();
-                PreparedStatement pstmt = conn.prepareStatement(query);
-                ResultSet rs = pstmt.executeQuery()) {
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
 
             pstmt.setString(1, user);
+
+            ResultSet rs = pstmt.executeQuery();
 
             if (rs.next()) {
                 int id = rs.getInt("id");

@@ -27,8 +27,9 @@ public class RoleDao {
         try (Connection conn = ds.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
 
-            ResultSet rs = pstmt.executeQuery();
             pstmt.setInt(1, userId.getId());
+
+            ResultSet rs = pstmt.executeQuery();
             while (rs.next()) {
                 roles.add(Role.fromString(rs.getString("r.role")));
             }

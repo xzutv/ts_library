@@ -1,12 +1,9 @@
 package se.yrgo.libraryapp.dao;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.sql.Timestamp;
+import java.sql.*;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import javax.inject.Inject;
 import javax.sql.DataSource;
@@ -27,10 +24,15 @@ public class SessionDao {
     }
 
     public UUID create(UserId userId) {
-        try (Connection conn = ds.getConnection(); Statement stmt = conn.createStatement()) {
+        String query = "insert into session values (?, ?, ?)";
+        try (Connection conn = ds.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+
             UUID uuid = UUID.randomUUID();
-            stmt.executeUpdate("INSERT INTO session VALUES ('" + uuid.toString() + "', " + userId
-                    + ", CURRENT_TIMESTAMP)");
+            pstmt.setString(1, uuid.toString());
+            pstmt.setString(2, userId.toString());
+            pstmt.setString(3, LocalDateTime.now().toString());
+            pstmt.executeUpdate();
             return uuid;
         } catch (SQLException ex) {
             throw new CredentialsException("Unable to create session", ex);
@@ -38,18 +40,22 @@ public class SessionDao {
     }
 
     public void delete(UUID session) {
-        try (Connection conn = ds.getConnection(); Statement stmt = conn.createStatement()) {
-            stmt.executeUpdate("DELETE FROM session WHERE id = '" + session.toString() + "'");
+        String query = "delete from session where id = ?";
+        try (Connection conn = ds.getConnection(); PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, session.toString());
+            pstmt.executeUpdate();
         } catch (SQLException ex) {
             logger.error("Unable to delete session", ex);
         }
     }
 
     public UserId validate(UUID session) {
+        String query = "select user_id, created from session where id = ?";
         try (Connection conn = ds.getConnection();
-                Statement stmt = conn.createStatement();
-                ResultSet rs = stmt.executeQuery("SELECT user_id, created FROM session WHERE id = '"
-                        + session.toString() + "'")) {
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
+
+            pstmt.setString(1, session.toString());
+            ResultSet rs = pstmt.executeQuery();
 
             if (rs.next()) {
                 int userId = rs.getInt("user_id");
